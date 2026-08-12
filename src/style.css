@@ -1,0 +1,1652 @@
+/* ==================== RESET & BASE ==================== */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--warna-latar);
+    color: var(--warna-teks);
+    transition: background-color var(--transisi), color var(--transisi);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    color: inherit;
+}
+
+input {
+    font-family: inherit;
+    border: none;
+    outline: none;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ==================== VARIABEL ROOT ==================== */
+
+:root {
+    --warna-utama: #DC2626;
+    --warna-aksen: #EF4444;
+    --warna-utama-hover: #B91C1C;
+
+    --spasi-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+    --spasi-kecil: clamp(0.5rem, 1vw, 0.75rem);
+    --spasi-sedang: clamp(0.75rem, 2vw, 1.25rem);
+    --spasi-besar: clamp(1rem, 3vw, 2rem);
+    --spasi-xl: clamp(1.5rem, 4vw, 3rem);
+
+    --sudut-bundar-kecil: clamp(0.375rem, 1vw, 0.5rem);
+    --sudut-bundar: clamp(0.625rem, 1.5vw, 0.875rem);
+    --sudut-bundar-besar: clamp(0.875rem, 2vw, 1.25rem);
+    --sudut-bundar-penuh: 9999px;
+
+    --transisi: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transisi-cepat: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --font-xs: clamp(0.625rem, 1.2vw, 0.75rem);
+    --font-sm: clamp(0.75rem, 1.5vw, 0.875rem);
+    --font-base: clamp(0.875rem, 2vw, 1rem);
+    --font-md: clamp(1rem, 2.2vw, 1.125rem);
+    --font-lg: clamp(1.125rem, 2.5vw, 1.375rem);
+    --font-xl: clamp(1.25rem, 3vw, 1.625rem);
+    --font-2xl: clamp(1.5rem, 4vw, 2rem);
+    --font-3xl: clamp(1.75rem, 5vw, 2.5rem);
+
+    --tinggi-navbar: clamp(56px, 8vw, 72px);
+}
+
+/* ==================== DARK / LIGHT MODE ==================== */
+
+[data-tema="gelap"] {
+    --warna-latar: #0A0A0A;
+    --warna-kartu: #141414;
+    --warna-kartu-hover: #1F1F1F;
+    --warna-border: #262626;
+    --warna-teks: #FAFAFA;
+    --warna-teks-sekunder: #A1A1AA;
+    --warna-input-bg: #141414;
+    --warna-input-border: #262626;
+    --bayangan: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --bayangan-kartu: 0 10px 30px rgba(220, 38, 38, 0.15);
+    --bayangan-modal: 0 30px 100px rgba(0, 0, 0, 0.8), 0 0 40px rgba(220, 38, 38, 0.15);
+    --overlay-bg: rgba(0, 0, 0, 0.82);
+    --warna-skeleton: #262626;
+    --warna-skeleton-highlight: #383838;
+    --filter-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+}
+
+[data-tema="terang"] {
+    --warna-latar: #F1F5F9;
+    --warna-kartu: #FFFFFF;
+    --warna-kartu-hover: #F8FAFC;
+    --warna-border: #E2E8F0;
+    --warna-teks: #0F172A;
+    --warna-teks-sekunder: #64748B;
+    --warna-input-bg: #FFFFFF;
+    --warna-input-border: #CBD5E1;
+    --bayangan: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --bayangan-kartu: 0 10px 30px rgba(220, 38, 38, 0.1);
+    --bayangan-modal: 0 30px 100px rgba(0, 0, 0, 0.2), 0 0 40px rgba(220, 38, 38, 0.1);
+    --overlay-bg: rgba(15, 23, 42, 0.55);
+    --warna-skeleton: #E2E8F0;
+    --warna-skeleton-highlight: #F1F5F9;
+    --filter-shadow: 0 6px 20px rgba(220, 38, 38, 0.2);
+}
+
+/* ==================== WARNA TIPE POKEMON ==================== */
+
+:root {
+    --tipe-normal: #A8A77A;
+    --tipe-fire: #EE8130;
+    --tipe-water: #6390F0;
+    --tipe-grass: #7AC74C;
+    --tipe-electric: #F7D02C;
+    --tipe-ice: #96D9D6;
+    --tipe-fighting: #C22E28;
+    --tipe-poison: #A33EA1;
+    --tipe-ground: #E2BF65;
+    --tipe-flying: #A98FF3;
+    --tipe-psychic: #F95587;
+    --tipe-bug: #A6B91A;
+    --tipe-rock: #B6A136;
+    --tipe-ghost: #735797;
+    --tipe-dragon: #6F35FC;
+    --tipe-dark: #705746;
+    --tipe-steel: #B7B7CE;
+    --tipe-fairy: #D685AD;
+}
+
+/* ==================== NAVBAR ==================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--warna-kartu);
+    border-bottom: 1px solid var(--warna-border);
+    box-shadow: var(--bayangan);
+    transition: background-color var(--transisi), border-color var(--transisi), box-shadow var(--transisi);
+    height: var(--tinggi-navbar);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.navbar__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--spasi-sedang);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spasi-sedang);
+}
+
+.navbar__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spasi-kecil);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform var(--transisi-cepat);
+}
+
+.navbar__brand:hover {
+    transform: scale(1.05);
+}
+
+.navbar__logo {
+    color: var(--warna-utama);
+    display: flex;
+    align-items: center;
+    animation: putar-pelan 6s linear infinite;
+    /* ANIMASI DIPERCEPAT: Logo berputar lebih dinamis */
+}
+
+@keyframes putar-pelan {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.navbar__title {
+    font-size: var(--font-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen), #F59E0B, var(--warna-utama));
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradasi-bergerak 4s ease infinite;
+}
+
+@keyframes gradasi-bergerak {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* ==================== PENCARIAN ==================== */
+
+.navbar__search {
+    flex: 1;
+    max-width: 420px;
+    display: flex;
+    justify-content: center;
+}
+
+.search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    left: var(--spasi-kecil);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--warna-teks-sekunder);
+    pointer-events: none;
+    transition: color var(--transisi-cepat), transform var(--transisi-cepat);
+}
+
+.search-input {
+    width: 100%;
+    padding: var(--spasi-kecil) var(--spasi-sedang) var(--spasi-kecil) calc(var(--spasi-kecil) + 28px);
+    background: var(--warna-input-bg);
+    border: 1px solid var(--warna-input-border);
+    border-radius: var(--sudut-bundar-penuh);
+    color: var(--warna-teks);
+    font-size: var(--font-sm);
+    transition: all var(--transisi);
+}
+
+.search-input::placeholder {
+    color: var(--warna-teks-sekunder);
+}
+
+.search-input:focus {
+    border-color: var(--warna-utama);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.25), 0 0 25px rgba(220, 38, 38, 0.2);
+    transform: scale(1.02);
+}
+
+.search-input:focus~.search-icon {
+    color: var(--warna-utama);
+    transform: translateY(-50%) scale(1.2) rotate(15deg);
+}
+
+.search-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==================== AKSI NAVBAR ==================== */
+
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spasi-kecil);
+    flex-shrink: 0;
+}
+
+/* Tombol Kategori di Navbar */
+.btn-kategori-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--spasi-xs);
+    padding: var(--spasi-xs) var(--spasi-sedang);
+    border-radius: var(--sudut-bundar-penuh);
+    background: var(--warna-input-bg);
+    border: 1px solid var(--warna-input-border);
+    color: var(--warna-teks);
+    font-size: var(--font-xs);
+    font-weight: 600;
+    transition: all var(--transisi);
+}
+
+.btn-kategori-nav:hover {
+    border-color: var(--warna-utama);
+    color: var(--warna-utama);
+    transform: scale(1.05);
+    box-shadow: 0 2px 12px rgba(220, 38, 38, 0.2);
+}
+
+.btn-kategori-nav.aktif {
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen));
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 12px rgba(220, 38, 38, 0.35);
+}
+
+.btn-favorit-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(36px, 5vw, 42px);
+    height: clamp(36px, 5vw, 42px);
+    border-radius: var(--sudut-bundar);
+    color: var(--warna-utama);
+    transition: all var(--transisi);
+    overflow: hidden;
+}
+
+.btn-favorit-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--warna-utama);
+    opacity: 0;
+    transform: scale(0.5);
+    border-radius: inherit;
+    transition: transform var(--transisi), opacity var(--transisi);
+    z-index: -1;
+}
+
+.btn-favorit-nav:hover::before {
+    opacity: 0.2;
+    transform: scale(1);
+}
+
+.btn-favorit-nav:hover {
+    transform: scale(1.15) translateY(-3px);
+}
+
+.favorit-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--warna-utama);
+    color: #FFFFFF;
+    font-size: 0.6rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    pointer-events: none;
+    animation: denyut-badge 1.5s infinite;
+}
+
+@keyframes denyut-badge {
+
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+    }
+
+    50% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+    }
+}
+
+.btn-tema {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(36px, 5vw, 42px);
+    height: clamp(36px, 5vw, 42px);
+    border-radius: var(--sudut-bundar);
+    color: var(--warna-teks);
+    transition: all var(--transisi);
+}
+
+.btn-tema:hover {
+    background-color: var(--warna-border);
+    transform: scale(1.15) rotate(20deg);
+}
+
+[data-tema="gelap"] .ikon-matahari {
+    display: none;
+}
+
+[data-tema="gelap"] .ikon-bulan {
+    display: block;
+}
+
+[data-tema="terang"] .ikon-matahari {
+    display: block;
+}
+
+[data-tema="terang"] .ikon-bulan {
+    display: none;
+}
+
+/* ==================== HERO SECTION ==================== */
+
+.hero-section {
+    position: relative;
+    overflow: hidden;
+    padding: var(--spasi-xl) var(--spasi-sedang);
+    margin-bottom: var(--spasi-sedang);
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-besar);
+    text-align: center;
+    animation: hero-masuk 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes hero-masuk {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero__inner {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spasi-sedang);
+}
+
+/* Background mesh gradient animasi */
+.hero__bg-mesh {
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.25), transparent 30%),
+        radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.25), transparent 30%),
+        radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.25), transparent 30%);
+    animation: gerak-mesh 15s ease infinite alternate;
+    pointer-events: none;
+    filter: blur(40px);
+}
+
+@keyframes gerak-mesh {
+    0% { transform: rotate(0deg) scale(1); }
+    100% { transform: rotate(10deg) scale(1.1); }
+}
+
+/* Pokéball dekoratif di background */
+.hero__pokeball {
+    color: var(--warna-utama);
+    animation: putar-pokeball 20s linear infinite;
+}
+
+@keyframes putar-pokeball {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spasi-xs);
+}
+
+.hero__title {
+    font-size: var(--font-3xl);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--warna-teks);
+}
+
+.hero__title-highlight {
+    display: block;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen), #F59E0B);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradasi-hero 4s ease infinite;
+}
+
+@keyframes gradasi-hero {
+    0% { background-position: 0% center; }
+    50% { background-position: 100% center; }
+    100% { background-position: 0% center; }
+}
+
+.hero__desc {
+    font-size: var(--font-sm);
+    color: var(--warna-teks-sekunder);
+    line-height: 1.6;
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* Statistik hero */
+.hero__stats {
+    display: flex;
+    align-items: center;
+    gap: var(--spasi-sedang);
+    padding: var(--spasi-kecil) var(--spasi-sedang);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--sudut-bundar-penuh);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.hero__stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.hero__stat-number {
+    font-size: var(--font-lg);
+    font-weight: 800;
+    color: var(--warna-utama);
+    letter-spacing: -0.02em;
+}
+
+.hero__stat-label {
+    font-size: var(--font-xs);
+    color: var(--warna-teks-sekunder);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.hero__stat-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--warna-border);
+}
+
+/* Efek glow halus di balik hero section */
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 80%, rgba(220, 38, 38, 0.06), transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ==================== FILTER TIPE (SCROLL HORIZONTAL) ==================== */
+
+.kategori-container {
+    max-width: 800px;
+    margin: 0 auto var(--spasi-sedang) auto;
+}
+
+.kategori-title {
+    font-size: var(--font-lg);
+    font-weight: 800;
+    margin-bottom: var(--spasi-kecil);
+    padding-left: 0;
+    color: var(--warna-teks);
+    letter-spacing: -0.02em;
+    text-align: center;
+}
+
+.filter-section {
+    position: relative;
+    margin-bottom: var(--spasi-sedang);
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+}
+
+.filter-scroll {
+    display: flex;
+    gap: var(--spasi-xs);
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding: var(--spasi-kecil) var(--spasi-kecil);
+    pointer-events: auto;
+    width: 100%;
+
+    /* Fade mask di ujung kiri-kanan */
+    mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+
+    /* Sembunyikan scrollbar */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.filter-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+/* --- Tombol Scroll Panah (Modern & Sangat Terlihat) --- */
+.btn-scroll {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px; /* Diperbesar agar lebih gampang diklik */
+    height: 36px;
+    border-radius: 50%;
+    background: var(--warna-kartu); /* Warna solid sesuai tema */
+    border: 1px solid var(--warna-border);
+    color: var(--warna-teks);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20; /* Di atas segalanya */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Bayangan tegas */
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-scroll:hover {
+    background: var(--warna-utama);
+    color: #ffffff;
+    border-color: var(--warna-utama);
+    transform: translateY(-50%) scale(1.15);
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+}
+
+.btn-scroll:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.btn-scroll-kiri {
+    left: 4px;
+}
+
+.btn-scroll-kanan {
+    right: 4px;
+}
+
+.filter-scroll::-webkit-scrollbar-track {
+    background: var(--warna-kartu);
+    border-radius: var(--sudut-bundar-penuh);
+    border: 1px solid var(--warna-border);
+}
+
+.filter-scroll::-webkit-scrollbar-thumb {
+    background: var(--warna-utama);
+    border-radius: var(--sudut-bundar-penuh);
+    transition: background var(--transisi-cepat);
+}
+
+.filter-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--warna-aksen);
+}
+
+.chip-tipe {
+    flex-shrink: 0;
+    padding: var(--spasi-xs) var(--spasi-sedang);
+    border-radius: var(--sudut-bundar-penuh);
+    font-size: var(--font-xs);
+    font-weight: 600;
+    text-transform: capitalize;
+    background: var(--warna-kartu); /* Solid sesuai tema */
+    border: 1px solid var(--warna-border);
+    color: var(--warna-teks-sekunder);
+    transition: all var(--transisi);
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.chip-tipe:hover {
+    border-color: var(--warna-utama);
+    color: var(--warna-utama);
+    background-color: var(--warna-latar);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.15);
+}
+
+.chip-tipe.aktif {
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen));
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: var(--filter-shadow);
+    transform: scale(1.1);
+    animation: pulse-aktif 1.8s infinite;
+}
+
+@keyframes pulse-aktif {
+
+    0%,
+    100% {
+        box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 6px 28px rgba(220, 38, 38, 0.8);
+    }
+}
+
+/* ==================== GRID POKEMON ==================== */
+
+.grid-pokemon {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--spasi-sedang);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+@media (max-width: 1200px) {
+    .grid-pokemon {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .grid-pokemon {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .grid-pokemon {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 400px) {
+    .grid-pokemon {
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
+
+/* ==================== KARTU POKEMON ==================== */
+
+.kartu-pokemon {
+    position: relative;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-besar);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color var(--transisi), background-color var(--transisi);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spasi-sedang);
+    padding-top: var(--spasi-besar);
+}
+
+.kartu-pokemon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 20%, rgba(220, 38, 38, 0.2), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--transisi);
+    pointer-events: none;
+}
+
+.kartu-pokemon:hover::after {
+    opacity: 1;
+}
+
+.kartu-pokemon:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 16px 40px rgba(220, 38, 38, 0.25), var(--bayangan-kartu);
+    border-color: var(--warna-utama);
+}
+
+.kartu-pokemon:active {
+    transform: translateY(-4px) scale(0.97);
+}
+
+.kartu__id {
+    position: absolute;
+    top: var(--spasi-kecil);
+    right: var(--spasi-kecil);
+    font-size: var(--font-xs);
+    font-weight: 700;
+    color: var(--warna-teks-sekunder);
+    opacity: 0.6;
+    transition: opacity var(--transisi-cepat), color var(--transisi-cepat);
+}
+
+.kartu-pokemon:hover .kartu__id {
+    opacity: 1;
+    color: var(--warna-utama);
+}
+
+.kartu__btn-favorit {
+    position: absolute;
+    top: var(--spasi-kecil);
+    left: var(--spasi-kecil);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--warna-teks-sekunder);
+    transition: all var(--transisi);
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+}
+
+.kartu__btn-favorit:hover {
+    color: var(--warna-utama);
+    background-color: rgba(220, 38, 38, 0.2);
+    transform: scale(1.3) rotate(20deg);
+}
+
+.kartu__btn-favorit.aktif {
+    color: var(--warna-utama);
+    animation: detak-favorit 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes detak-favorit {
+    0% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.45) rotate(-15deg);
+    }
+
+    60% {
+        transform: scale(0.85) rotate(15deg);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.kartu__gambar-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spasi-kecil);
+}
+
+.kartu__gambar {
+    width: clamp(80px, 15vw, 120px);
+    height: clamp(80px, 15vw, 120px);
+    object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.2));
+    animation: mengapung 3.5s ease-in-out infinite;
+}
+
+@keyframes mengapung {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.kartu-pokemon:hover .kartu__gambar {
+    transform: scale(1.2) translateY(-14px) rotate(5deg);
+    animation-play-state: paused;
+}
+
+.kartu__nama {
+    font-size: var(--font-base);
+    font-weight: 700;
+    text-transform: capitalize;
+    margin-bottom: var(--spasi-xs);
+    text-align: center;
+    transition: color var(--transisi-cepat);
+}
+
+.kartu-pokemon:hover .kartu__nama {
+    color: var(--warna-utama);
+}
+
+.kartu__tipe-container {
+    display: flex;
+    gap: var(--spasi-xs);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.badge-tipe {
+    padding: 2px clamp(6px, 1.5vw, 10px);
+    border-radius: var(--sudut-bundar-penuh);
+    font-size: var(--font-xs);
+    font-weight: 600;
+    color: #FFFFFF;
+    text-transform: capitalize;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    line-height: 1.4;
+    transition: transform var(--transisi-cepat), box-shadow var(--transisi-cepat);
+}
+
+.badge-tipe:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.badge-tipe--normal {
+    background-color: var(--tipe-normal);
+}
+
+.badge-tipe--fire {
+    background-color: var(--tipe-fire);
+}
+
+.badge-tipe--water {
+    background-color: var(--tipe-water);
+}
+
+.badge-tipe--grass {
+    background-color: var(--tipe-grass);
+}
+
+.badge-tipe--electric {
+    background-color: var(--tipe-electric);
+    color: #333;
+    text-shadow: none;
+}
+
+.badge-tipe--ice {
+    background-color: var(--tipe-ice);
+    color: #333;
+    text-shadow: none;
+}
+
+.badge-tipe--fighting {
+    background-color: var(--tipe-fighting);
+}
+
+.badge-tipe--poison {
+    background-color: var(--tipe-poison);
+}
+
+.badge-tipe--ground {
+    background-color: var(--tipe-ground);
+    color: #333;
+    text-shadow: none;
+}
+
+.badge-tipe--flying {
+    background-color: var(--tipe-flying);
+}
+
+.badge-tipe--psychic {
+    background-color: var(--tipe-psychic);
+}
+
+.badge-tipe--bug {
+    background-color: var(--tipe-bug);
+}
+
+.badge-tipe--rock {
+    background-color: var(--tipe-rock);
+}
+
+.badge-tipe--ghost {
+    background-color: var(--tipe-ghost);
+}
+
+.badge-tipe--dragon {
+    background-color: var(--tipe-dragon);
+}
+
+.badge-tipe--dark {
+    background-color: var(--tipe-dark);
+}
+
+.badge-tipe--steel {
+    background-color: var(--tipe-steel);
+    color: #333;
+    text-shadow: none;
+}
+
+.badge-tipe--fairy {
+    background-color: var(--tipe-fairy);
+}
+
+/* ==================== LOADING STATE ==================== */
+
+.area-loading {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 20vw, 200px), 1fr));
+    gap: var(--spasi-sedang);
+}
+
+.skeleton-kartu {
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-besar);
+    padding: var(--spasi-sedang);
+    padding-top: var(--spasi-besar);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spasi-kecil);
+    overflow: hidden;
+    transition: background-color var(--transisi), border-color var(--transisi);
+    animation: skeleton-fade 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeleton-fade {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.skeleton-elemen {
+    background: var(--warna-skeleton);
+    border-radius: var(--sudut-bundar-kecil);
+    position: relative;
+    overflow: hidden;
+}
+
+.skeleton-elemen::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            var(--warna-skeleton-highlight) 50%,
+            transparent 100%);
+    animation: shimmer 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        left: -100%;
+    }
+
+    100% {
+        left: 100%;
+    }
+}
+
+.skeleton-gambar {
+    width: clamp(80px, 15vw, 120px);
+    height: clamp(80px, 15vw, 120px);
+    border-radius: 50%;
+}
+
+.skeleton-nama {
+    width: 70%;
+    height: 16px;
+    border-radius: var(--sudut-bundar-penuh);
+}
+
+.skeleton-tipe-wrapper {
+    display: flex;
+    gap: var(--spasi-xs);
+}
+
+.skeleton-tipe {
+    width: 50px;
+    height: 20px;
+    border-radius: var(--sudut-bundar-penuh);
+}
+
+/* ==================== AREA ERROR ==================== */
+
+.area-error {
+    text-align: center;
+    padding: var(--spasi-xl);
+    color: var(--warna-utama);
+    animation: muncul-pelan 0.5s ease;
+}
+
+@keyframes muncul-pelan {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.area-error__ikon {
+    margin-bottom: var(--spasi-sedang);
+    animation: getar-ikon 1.5s ease infinite;
+}
+
+@keyframes getar-ikon {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    20%,
+    60% {
+        transform: rotate(-10deg);
+    }
+
+    40%,
+    80% {
+        transform: rotate(10deg);
+    }
+}
+
+.area-error__judul {
+    font-size: var(--font-lg);
+    font-weight: 700;
+    margin-bottom: var(--spasi-kecil);
+}
+
+.area-error__pesan {
+    font-size: var(--font-sm);
+    color: var(--warna-teks-sekunder);
+    margin-bottom: var(--spasi-sedang);
+}
+
+.btn-coba-lagi {
+    padding: var(--spasi-kecil) var(--spasi-besar);
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen));
+    color: #FFFFFF;
+    border-radius: var(--sudut-bundar-penuh);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    transition: all var(--transisi);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-coba-lagi:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.6);
+}
+
+/* ==================== AREA KOSONG ==================== */
+
+.area-kosong {
+    text-align: center;
+    padding: var(--spasi-xl);
+    color: var(--warna-teks-sekunder);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spasi-sedang);
+    animation: muncul-pelan 0.5s ease;
+}
+
+.area-kosong p {
+    font-size: var(--font-md);
+    font-weight: 500;
+}
+
+/* ==================== MODAL DETAIL ==================== */
+
+.overlay-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--overlay-bg);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spasi-sedang);
+    opacity: 1;
+    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.overlay-modal.tersembunyi {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-modal.tersembunyi .modal-detail {
+    transform: scale(0.8) translateY(50px) rotate(-5deg);
+}
+
+.modal-detail {
+    position: relative;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-besar);
+    width: 100%;
+    max-width: clamp(340px, 50vw, 520px);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--bayangan-modal);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color var(--transisi), border-color var(--transisi);
+    transform: scale(1) translateY(0) rotate(0deg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--warna-border) transparent;
+}
+
+.modal-detail::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-detail::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-detail::-webkit-scrollbar-thumb {
+    background: var(--warna-border);
+    border-radius: 3px;
+}
+
+.btn-tutup-modal {
+    position: sticky;
+    top: var(--spasi-kecil);
+    float: right;
+    margin: var(--spasi-kecil);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--warna-teks-sekunder);
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    z-index: 10;
+    transition: all var(--transisi);
+}
+
+.btn-tutup-modal:hover {
+    color: var(--warna-utama);
+    border-color: var(--warna-utama);
+    transform: rotate(180deg) scale(1.15);
+    background-color: rgba(220, 38, 38, 0.15);
+}
+
+/* ==================== ISI MODAL DETAIL ==================== */
+
+.konten-modal {
+    padding: var(--spasi-besar);
+    padding-top: 0;
+}
+
+.detail__header {
+    text-align: center;
+    margin-bottom: var(--spasi-besar);
+}
+
+.detail__gambar-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spasi-sedang);
+}
+
+.detail__gambar-bg {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.18), rgba(239, 68, 68, 0.08));
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulsa-bg-modal 2.5s ease-in-out infinite;
+}
+
+@keyframes pulsa-bg-modal {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+}
+
+.detail__gambar {
+    position: relative;
+    width: clamp(140px, 25vw, 200px);
+    height: clamp(140px, 25vw, 200px);
+    object-fit: contain;
+    filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.3));
+    z-index: 1;
+    animation: mengapung 3.5s ease-in-out infinite;
+}
+
+.detail__id {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    color: var(--warna-teks-sekunder);
+    margin-bottom: var(--spasi-xs);
+}
+
+.detail__nama {
+    font-size: var(--font-2xl);
+    font-weight: 800;
+    text-transform: capitalize;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--spasi-kecil);
+}
+
+.detail__tipe-container {
+    display: flex;
+    gap: var(--spasi-xs);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.detail__tipe-badge {
+    padding: var(--spasi-xs) var(--spasi-sedang);
+    border-radius: var(--sudut-bundar-penuh);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: #FFFFFF;
+    text-transform: capitalize;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: transform var(--transisi-cepat);
+}
+
+.detail__tipe-badge:hover {
+    transform: scale(1.12);
+}
+
+.detail__info-fisik {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spasi-kecil);
+    margin-bottom: var(--spasi-besar);
+    padding: var(--spasi-sedang);
+    background: var(--warna-latar);
+    border-radius: var(--sudut-bundar);
+    transition: all var(--transisi);
+    border: 1px solid transparent;
+}
+
+.detail__info-fisik:hover {
+    border-color: var(--warna-utama);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.info-fisik__item {
+    text-align: center;
+}
+
+.info-fisik__label {
+    font-size: var(--font-xs);
+    font-weight: 500;
+    color: var(--warna-teks-sekunder);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--spasi-xs);
+}
+
+.info-fisik__nilai {
+    font-size: var(--font-lg);
+    font-weight: 700;
+}
+
+.detail__section-title {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warna-teks-sekunder);
+    margin-bottom: var(--spasi-kecil);
+}
+
+.detail__stats {
+    margin-bottom: var(--spasi-besar);
+}
+
+.stat-baris {
+    display: grid;
+    grid-template-columns: 90px 36px 1fr;
+    align-items: center;
+    gap: var(--spasi-kecil);
+    margin-bottom: var(--spasi-kecil);
+}
+
+.stat-baris__label {
+    font-size: var(--font-xs);
+    font-weight: 600;
+    color: var(--warna-teks-sekunder);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.stat-baris__nilai {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    text-align: right;
+}
+
+.stat-baris__bar-luar {
+    height: 8px;
+    background: var(--warna-latar);
+    border-radius: var(--sudut-bundar-penuh);
+    overflow: hidden;
+    transition: background-color var(--transisi);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    /* TAMBAHAN ANIMASI: Efek kedalaman container bar */
+}
+
+/* ==================== LOADING BAR STATS (DIPERBAIKI & DITAMBAH ANIMASI GACOR) ==================== */
+.stat-baris__bar-dalam {
+    height: 100%;
+    border-radius: var(--sudut-bundar-penuh);
+    /* TAMBAHAN ANIMASI GACOR: Menggabungkan transisi lebar dengan keyframe animasi pengisian awal */
+    animation: muat-loading-bar 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    min-width: 4px;
+    position: relative;
+    overflow: hidden;
+    transform-origin: left;
+}
+
+@keyframes muat-loading-bar {
+    0% {
+        transform: scaleX(0);
+        filter: brightness(1.5);
+    }
+
+    100% {
+        transform: scaleX(1);
+        filter: brightness(1);
+    }
+}
+
+/* TAMBAHAN ANIMASI GACOR: Efek gelombang cahaya kilat berjalan pada batang status bar */
+.stat-baris__bar-dalam::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.6),
+            transparent);
+    animation: kilau-bar-loading 1.8s ease-in-out infinite;
+}
+
+@keyframes kilau-bar-loading {
+    0% {
+        left: -100%;
+    }
+
+    50%,
+    100% {
+        left: 100%;
+    }
+}
+
+/* Warna bar stats dengan tambahan efek glow neon halus */
+.stat-bar--rendah {
+    background: linear-gradient(90deg, #EF4444, #F87171);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+.stat-bar--sedang {
+    background: linear-gradient(90deg, #F59E0B, #FBBF24);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+}
+
+.stat-bar--tinggi {
+    background: linear-gradient(90deg, #22C55E, #4ADE80);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+}
+
+.stat-bar--super {
+    background: linear-gradient(90deg, #3B82F6, #60A5FA);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+}
+
+.detail__abilities {
+    margin-bottom: var(--spasi-sedang);
+}
+
+.abilities-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spasi-xs);
+}
+
+.ability-tag {
+    padding: var(--spasi-xs) var(--spasi-sedang);
+    background: var(--warna-latar);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-penuh);
+    font-size: var(--font-xs);
+    font-weight: 500;
+    text-transform: capitalize;
+    color: var(--warna-teks);
+    transition: all var(--transisi-cepat);
+}
+
+.ability-tag:hover {
+    border-color: var(--warna-utama);
+    color: var(--warna-utama);
+    transform: translateY(-3px) scale(1.08);
+    background-color: rgba(220, 38, 38, 0.08);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+}
+
+.tersembunyi {
+    display: none !important;
+}
+
+@keyframes masuk-kartu {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.88);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.kartu-pokemon {
+    animation: masuk-kartu 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+}
+
+.kartu-pokemon:nth-child(1) {
+    animation-delay: 0.03s;
+}
+
+.kartu-pokemon:nth-child(2) {
+    animation-delay: 0.06s;
+}
+
+.kartu-pokemon:nth-child(3) {
+    animation-delay: 0.09s;
+}
+
+.kartu-pokemon:nth-child(4) {
+    animation-delay: 0.12s;
+}
+
+.kartu-pokemon:nth-child(5) {
+    animation-delay: 0.15s;
+}
+
+.kartu-pokemon:nth-child(6) {
+    animation-delay: 0.18s;
+}
+
+.kartu-pokemon:nth-child(7) {
+    animation-delay: 0.21s;
+}
+
+.kartu-pokemon:nth-child(8) {
+    animation-delay: 0.24s;
+}
+
+.kartu-pokemon:nth-child(9) {
+    animation-delay: 0.27s;
+}
+
+.kartu-pokemon:nth-child(10) {
+    animation-delay: 0.3s;
+}
+
+.kartu-pokemon:nth-child(11) {
+    animation-delay: 0.33s;
+}
+
+.kartu-pokemon:nth-child(12) {
+    animation-delay: 0.36s;
+}
+
+.kartu-pokemon:nth-child(13) {
+    animation-delay: 0.39s;
+}
+
+.kartu-pokemon:nth-child(14) {
+    animation-delay: 0.42s;
+}
+
+.kartu-pokemon:nth-child(15) {
+    animation-delay: 0.45s;
+}
+
+.kartu-pokemon:nth-child(16) {
+    animation-delay: 0.48s;
+}
+
+.kartu-pokemon:nth-child(17) {
+    animation-delay: 0.51s;
+}
+
+.kartu-pokemon:nth-child(18) {
+    animation-delay: 0.54s;
+}
+
+.kartu-pokemon:nth-child(19) {
+    animation-delay: 0.57s;
+}
+
+.kartu-pokemon:nth-child(20) {
+    animation-delay: 0.6s;
+}
