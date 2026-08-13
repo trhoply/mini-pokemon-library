@@ -18,7 +18,10 @@ body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--warna-latar);
     color: var(--warna-teks);
-    transition: background-color var(--transisi), color var(--transisi);
+    /* Transisi semua properti warna sekaligus saat ganti tema */
+    transition:
+        background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     min-height: 100vh;
     line-height: 1.6;
     overflow-x: hidden;
@@ -67,7 +70,7 @@ a {
     --sudut-bundar-besar: clamp(0.875rem, 2vw, 1.25rem);
     --sudut-bundar-penuh: 9999px;
 
-    --transisi: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transisi: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     --transisi-cepat: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 
     --font-xs: clamp(0.625rem, 1.2vw, 0.75rem);
@@ -85,6 +88,12 @@ a {
 /* ==================== DARK / LIGHT MODE ==================== */
 
 [data-tema="gelap"] {
+    /* Transisi halus untuk semua elemen saat ganti tema */
+    transition:
+        background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     --warna-latar: #0A0A0A;
     --warna-kartu: #141414;
     --warna-kartu-hover: #1F1F1F;
@@ -103,6 +112,12 @@ a {
 }
 
 [data-tema="terang"] {
+    /* Transisi halus untuk semua elemen saat ganti tema */
+    transition:
+        background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     --warna-latar: #F1F5F9;
     --warna-kartu: #FFFFFF;
     --warna-kartu-hover: #F8FAFC;
@@ -1015,7 +1030,75 @@ a {
     background-color: var(--tipe-fairy);
 }
 
+/* ==================== POKEMON SECTION (CONTAINER UTAMA GRID) ==================== */
+
+.pokemon-section {
+    position: relative; /* WAJIB: supaya loading-overlay bisa diposisikan absolute di dalamnya */
+    padding: 0 var(--spasi-sedang) var(--spasi-xl);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
 /* ==================== LOADING STATE ==================== */
+
+/* ==================== BLUR LOADING OVERLAY ==================== */
+
+/* Overlay yang menimpa grid saat loading ganti halaman/filter */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10; /* Di atas grid pokemon */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none; /* Biarkan klik tembus ke belakang */
+    border-radius: var(--sudut-bundar-besar);
+
+    /* State default: tersembunyi */
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* State aktif: overlay terlihat */
+.loading-overlay.aktif {
+    opacity: 1;
+}
+
+/* Ikon Pokéball di dalam overlay */
+.loading-overlay__pokeball {
+    color: var(--warna-utama);
+    filter: drop-shadow(0 0 20px rgba(220, 38, 38, 0.6));
+    animation: putar-pokeball-loading 1s linear infinite;
+}
+
+@keyframes putar-pokeball-loading {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Class untuk blur grid pokemon saat loading */
+.grid-sedang-blur {
+    filter: blur(12px); /* TAMBAHAN: blur parah saat ganti halaman */
+    opacity: 0.4;
+    pointer-events: none; /* Nonaktifkan interaksi saat loading */
+    transition:
+        filter 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Transisi balik saat loading selesai (smooth fade-in) */
+#grid-pokemon {
+    transition:
+        filter 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
 .area-loading {
     display: grid;
@@ -1649,4 +1732,91 @@ a {
 
 .kartu-pokemon:nth-child(20) {
     animation-delay: 0.6s;
+}
+
+/* ==================== PAGINASI ==================== */
+
+.container-paginasi {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spasi-besar);
+    padding: var(--spasi-xl) var(--spasi-sedang);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.tombol-paginasi {
+    display: flex;
+    align-items: center;
+    gap: var(--spasi-xs);
+    padding: var(--spasi-kecil) var(--spasi-besar);
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-border);
+    border-radius: var(--sudut-bundar-penuh);
+    color: var(--warna-teks);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transisi);
+}
+
+.tombol-paginasi:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-aksen));
+    color: #FFFFFF;
+    border-color: transparent;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+}
+
+.tombol-paginasi:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.info-paginasi {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    color: var(--warna-teks-sekunder);
+    letter-spacing: 0.02em;
+    min-width: 140px;
+    text-align: center;
+}
+
+/* ==================== VIEW TRANSITION API — TRANSISI TEMA ==================== */
+
+/* Durasi dan easing crossfade saat ganti tema gelap/terang */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.5s; /* Durasi crossfade */
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* Easing smooth */
+}
+
+/* Gambar lama (tema sebelumnya) fade out */
+::view-transition-old(root) {
+    animation-name: tema-fade-keluar;
+}
+
+/* Gambar baru (tema baru) fade in */
+::view-transition-new(root) {
+    animation-name: tema-fade-masuk;
+}
+
+@keyframes tema-fade-keluar {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes tema-fade-masuk {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }

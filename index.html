@@ -2,7 +2,6 @@
 <html lang="id" data-tema="gelap">
 
 <head>
-    <!-- Meta dasar untuk SEO dan rendering -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokémon Library - Ridwan </title>
@@ -117,7 +116,7 @@
                 <!-- Statistik -->
                 <div class="hero__stats">
                     <div class="hero__stat-item">
-                        <span class="hero__stat-number" id="stat-pokemon">151</span>
+                        <span class="hero__stat-number" id="stat-pokemon">500</span>
                         <span class="hero__stat-label">Pokémon</span>
                     </div>
                     <div class="hero__stat-divider"></div>
@@ -182,6 +181,19 @@
 
         <!-- Hero section / grid kartu pokemon -->
         <section class="pokemon-section" aria-label="Daftar Pokémon">
+            <!-- Overlay loading dengan animasi Pokéball — muncul saat ganti halaman/filter -->
+            <div id="loading-overlay" class="loading-overlay tersembunyi" aria-hidden="true">
+                <div class="loading-overlay__pokeball">
+                    <svg viewBox="0 0 100 100" width="72" height="72">
+                        <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="4" />
+                        <line x1="2" y1="50" x2="36" y2="50" stroke="currentColor" stroke-width="4" />
+                        <line x1="64" y1="50" x2="98" y2="50" stroke="currentColor" stroke-width="4" />
+                        <circle cx="50" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="4" />
+                        <circle cx="50" cy="50" r="6" fill="currentColor" />
+                    </svg>
+                </div>
+            </div>
+
             <!-- Area loading skeleton -->
             <div id="area-loading" class="area-loading" aria-live="polite"></div>
 
@@ -201,6 +213,27 @@
             <!-- Grid kartu pokemon -->
             <div id="grid-pokemon" class="grid-pokemon" aria-label="Kartu-kartu Pokémon"></div>
         </section>
+
+        <!-- Navigasi halaman / paginasi -->
+        <nav class="container-paginasi tersembunyi" id="container-paginasi" aria-label="Navigasi halaman Pokémon">
+            <button class="tombol-paginasi" id="tombol-prev-page" aria-label="Halaman sebelumnya" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                Sebelumnya
+            </button>
+
+            <span class="info-paginasi" id="info-paginasi">Halaman 1 dari 10</span>
+
+            <button class="tombol-paginasi tombol-paginasi--next" id="tombol-next-page" aria-label="Halaman berikutnya">
+                Berikutnya
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </nav>
     </main>
 
     <!-- Modal detail pokemon -->
