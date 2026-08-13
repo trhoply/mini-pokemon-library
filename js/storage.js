@@ -105,7 +105,36 @@ const getTema = () => {
 };
 
 // ========================
+// SIMPAN FILTER TIPE AKTIF
+// ========================
+
+// Fungsi untuk menyimpan filter tipe yang sedang aktif ke sessionStorage
+// Menggunakan sessionStorage agar reset otomatis saat tab ditutup
+const simpanFilterTipe = (tipe) => {
+    try {
+        sessionStorage.setItem('pokedex_filter_tipe', tipe);
+    } catch (error) {
+        console.error('Gagal menyimpan filter tipe:', error);
+    }
+};
+
+// ========================
+// AMBIL FILTER TIPE AKTIF
+// ========================
+
+// Fungsi untuk mengambil filter tipe terakhir dari sessionStorage
+// Mengembalikan 'semua' jika belum ada yang tersimpan
+const getFilterTipe = () => {
+    try {
+        return sessionStorage.getItem('pokedex_filter_tipe') || 'semua';
+    } catch (error) {
+        console.error('Gagal membaca filter tipe:', error);
+        return 'semua';
+    }
+};
+
+// ========================
 // EXPORT SEMUA FUNGSI
 // ========================
 
-export { simpanFavorit, hapusFavorit, getFavorit, isFavorit, simpanTema, getTema };
+export { simpanFavorit, hapusFavorit, getFavorit, isFavorit, simpanTema, getTema, simpanFilterTipe, getFilterTipe };
