@@ -4,7 +4,7 @@
 // ========================
 
 // Import fungsi dari modul API
-import { fetchPokemonList, fetchPokemonDetail } from './api.js';
+import { fetchPokemonList, fetchPokemonDetail, fetchPokemonByTipe } from './api.js';
 
 // Import fungsi dari modul DOM
 import {
@@ -15,6 +15,7 @@ import {
     hideLoading,
     showError,
     initFilterScroll,
+    updateKartuFavorit,
 } from './dom.js';
 
 // Import fungsi dari modul Storage
@@ -25,6 +26,8 @@ import {
     isFavorit,
     simpanTema,
     getTema,
+    simpanFilterTipe,
+    getFilterTipe,
 } from './storage.js';
 
 // ========================
@@ -39,6 +42,10 @@ const state = {
     kataPencarian: '',      // kata kunci pencarian saat ini
     sedangMemuat: false,    // flag apakah sedang loading
     isModeFavorit: false,   // flag mode halaman favorit
+    halamanSekarang: 1,    // halaman aktif saat ini
+    totalHalaman: 10,      // total 500 pokemon / 50 per halaman = 10
+    limitPerHalaman: 50,   // jumlah pokemon per halaman
+    cacheTipe: {}, // TAMBAHAN: cache hasil fetch per tipe agar tidak fetch ulang
 };
 
 // ========================
@@ -65,6 +72,10 @@ const getElemenDOM = () => ({
     sidebarBackdrop: document.getElementById('sidebar-backdrop'),
     tombolTutupSidebar: document.getElementById('tombol-tutup-sidebar'),
     kontenUtama: document.getElementById('konten-utama'),
+    tombolPrevPage: document.getElementById('tombol-prev-page'),
+    tombolNextPage: document.getElementById('tombol-next-page'),
+    infoPaginasi: document.getElementById('info-paginasi'),
+    containerPaginasi: document.getElementById('container-paginasi'),
 });
 
 // ========================
@@ -78,16 +89,26 @@ const inisialisasiTema = () => {
 };
 
 // ========================
-// TOGGLE TEMA GELAP/TERANG
+// TOGGLE TEMA GELAP/TERANG (DIPERBARUI: VIEW TRANSITION API)
 // ========================
 
-// Fungsi untuk mengganti tema antara gelap dan terang
+// Fungsi untuk mengganti tema dengan transisi crossfade halus
+// Menggunakan View Transition API jika browser mendukung
 const toggleTema = () => {
     const temaSekarang = document.documentElement.getAttribute('data-tema');
     const temaBaru = temaSekarang === 'gelap' ? 'terang' : 'gelap';
 
-    document.documentElement.setAttribute('data-tema', temaBaru);
-    simpanTema(temaBaru); // simpan preferensi ke localStorage
+    // Jika browser mendukung View Transition API, gunakan crossfade smooth
+    if (document.startViewTransition) {
+        document.startViewTransition(() => {
+            document.documentElement.setAttribute('data-tema', temaBaru);
+            simpanTema(temaBaru);
+        });
+    } else {
+        // Fallback untuk browser yang belum mendukung
+        document.documentElement.setAttribute('data-tema', temaBaru);
+        simpanTema(temaBaru);
+    }
 };
 
 // ========================
@@ -102,36 +123,44 @@ const updateJumlahFavorit = () => {
 };
 
 // ========================
-// HANDLE KLIK FAVORIT
+// HANDLE KLIK FAVORIT (TANPA RE-RENDER PAGE)
 // ========================
 
 // Fungsi yang dipanggil saat tombol favorit di kartu diklik
-const handleFavoritClick = (pokemonId, elemenKartu) => {
-    if (isFavorit(pokemonId)) {
-        hapusFavorit(pokemonId); // hapus jika sudah favorit
-        
-        // Animasi hapus kartu jika di halaman favorit
-        if (state.isModeFavorit && elemenKartu) {
-            elemenKartu.style.transition = 'all 0.3s ease';
-            elemenKartu.style.transform = 'scale(0.8)';
-            elemenKartu.style.opacity = '0';
-            
-            setTimeout(() => {
-                elemenKartu.remove();
-                // Jika favorit jadi kosong, render ulang buat nampilin tulisan kosong
-                if (getFavorit().length === 0) {
-                    renderUlangDaftar();
-                }
-            }, 300);
-            updateJumlahFavorit();
-            return; // Jangan render ulang semua biar animasinya jalan
-        }
+// Hanya memperbarui satu kartu yang diklik, bukan seluruh halaman
+const handleFavoritClick = (pokemonId) => {
+    const sedangFavorit = isFavorit(pokemonId);
+
+    if (sedangFavorit) {
+        hapusFavorit(pokemonId); // hapus dari localStorage
+        updateKartuFavorit(pokemonId, false); // update tampilan kartu → hati kosong
     } else {
-        simpanFavorit(pokemonId); // simpan jika belum favorit
+        simpanFavorit(pokemonId); // simpan ke localStorage
+        updateKartuFavorit(pokemonId, true); // update tampilan kartu → hati penuh
     }
 
+    // Update badge jumlah favorit di navbar
     updateJumlahFavorit();
-    renderUlangDaftar(); // render ulang untuk memperbarui ikon hati
+
+    // Jika di mode favorit dan pokemon di-unfavorite,
+    // hapus kartu tersebut dari tampilan dengan animasi
+    if (state.isModeFavorit && sedangFavorit) {
+        const kartu = document.querySelector(`[data-id="${pokemonId}"]`);
+        if (kartu) {
+            kartu.style.transition = 'all 0.3s ease';
+            kartu.style.transform = 'scale(0.8)';
+            kartu.style.opacity = '0';
+
+            setTimeout(() => {
+                kartu.remove();
+                // Tampilkan pesan kosong jika tidak ada favorit tersisa
+                const elemen = getElemenDOM();
+                if (getFavorit().length === 0) {
+                    elemen.areaKosong.classList.remove('tersembunyi');
+                }
+            }, 300);
+        }
+    }
 };
 
 // ========================
@@ -239,11 +268,12 @@ const handlePencarian = (event) => {
 };
 
 // ========================
-// HANDLE FILTER TIPE
+// HANDLE FILTER TIPE (DIPERBARUI: LINTAS HALAMAN)
 // ========================
 
 // Fungsi yang dipanggil saat user mengklik chip filter tipe
-const handleFilterTipe = (event) => {
+// Versi baru: jika bukan "semua", fetch SEMUA pokemon dari tipe itu via /type/{tipe}
+const handleFilterTipe = async (event) => {
     const target = event.target;
 
     // Pastikan yang diklik adalah chip tipe
@@ -251,11 +281,18 @@ const handleFilterTipe = (event) => {
         return;
     }
 
+    // Jangan proses klik jika sedang memuat
+    if (state.sedangMemuat) return;
+
     const elemen = getElemenDOM();
     const tipeDipilih = target.getAttribute('data-tipe');
 
+    // Jangan fetch ulang jika tipe yang sama diklik lagi
+    if (tipeDipilih === state.filterTipeAktif) return;
+
     // Update state filter
     state.filterTipeAktif = tipeDipilih;
+    simpanFilterTipe(tipeDipilih); // simpan ke sessionStorage agar persist saat refresh
 
     // Update tampilan chip aktif
     const semuaChip = elemen.filterTipe.querySelectorAll('.chip-tipe');
@@ -264,7 +301,77 @@ const handleFilterTipe = (event) => {
     }
     target.classList.add('aktif');
 
+    // --- MODE "SEMUA": kembali ke paginasi normal ---
+    if (tipeDipilih === 'semua') {
+        // Tampilkan kembali container paginasi
+        if (elemen.containerPaginasi) {
+            elemen.containerPaginasi.classList.remove('tersembunyi');
+        }
+        // Reset ke halaman 1 dan muat ulang
+        state.halamanSekarang = 1;
+        await muatPokemon();
+        return;
+    }
+
+    // --- MODE TIPE SPESIFIK: fetch semua pokemon tipe ini ---
+
+    // Sembunyikan paginasi saat mode filter tipe aktif
+    if (elemen.containerPaginasi) {
+        elemen.containerPaginasi.classList.add('tersembunyi');
+    }
+
+    // Jika sudah ada cache untuk tipe ini, gunakan cache
+    if (state.cacheTipe[tipeDipilih]) {
+        state.semuaPokemon = state.cacheTipe[tipeDipilih];
+        state.pokemonTampil = [...state.semuaPokemon];
+        renderUlangDaftar();
+        return;
+    }
+
+    // Belum ada cache — fetch dari API
+    state.sedangMemuat = true;
+    elemen.inputPencarian.disabled = true;
+    elemen.areaError.classList.add('tersembunyi');
+    elemen.areaKosong.classList.add('tersembunyi');
+    
+    // Aktifkan efek blur sebelum fetch tipe
+    tampilkanBlurLoading();
+
+    elemen.gridPokemon.innerHTML = '';
+
+    // Tampilkan skeleton loading
+    showLoading(elemen.areaLoading, 20); // tampilkan 20 skeleton saat fetch tipe
+
+    const waktuMulai = Date.now();
+    const data = await fetchPokemonByTipe(tipeDipilih);
+
+    // Minimum tampil skeleton 600ms
+    const waktuBerlalu = Date.now() - waktuMulai;
+    if (waktuBerlalu < 600) {
+        await new Promise((resolve) => setTimeout(resolve, 600 - waktuBerlalu));
+    }
+
+    hideLoading(elemen.areaLoading);
+
+    // Hilangkan efek blur setelah data selesai
+    sembunyikanBlurLoading();
+
+    if (data === null) {
+        showError(elemen.areaError, `Gagal memuat Pokémon tipe ${tipeDipilih}. Periksa koneksi internet.`, () => handleFilterTipe(event));
+        state.sedangMemuat = false;
+        elemen.inputPencarian.disabled = false;
+        return;
+    }
+
+    // Simpan ke cache dan update state
+    state.cacheTipe[tipeDipilih] = data;
+    state.semuaPokemon = data;
+    state.pokemonTampil = [...data];
+
     renderUlangDaftar();
+
+    state.sedangMemuat = false;
+    elemen.inputPencarian.disabled = false;
 };
 
 // ========================
@@ -284,14 +391,30 @@ const muatPokemon = async () => {
     elemen.areaKosong.classList.add('tersembunyi');
     elemen.gridPokemon.innerHTML = '';
 
+    // Aktifkan efek blur pada grid yang sedang tampil
+    tampilkanBlurLoading();
+
     // Tampilkan skeleton loading
     showLoading(elemen.areaLoading, 150);
 
-    // Fetch data dari API
-    const data = await fetchPokemonList(150, 0);
+    // Catat waktu mulai loading untuk menghitung durasi minimum
+    const waktuMulai = Date.now();
 
-    // Sembunyikan loading
+    // Fetch data dari API
+    const data = await fetchPokemonList(state.limitPerHalaman, state.halamanSekarang);
+
+    // Durasi minimum tampil skeleton: 600ms agar animasi terlihat halus
+    const waktuBerlalu = Date.now() - waktuMulai;
+    const tundaMinimum = 600;
+    if (waktuBerlalu < tundaMinimum) {
+        await new Promise((resolve) => setTimeout(resolve, tundaMinimum - waktuBerlalu));
+    }
+
+    // Sembunyikan loading setelah durasi minimum terpenuhi
     hideLoading(elemen.areaLoading);
+
+    // Hilangkan efek blur pada grid
+    sembunyikanBlurLoading();
 
     if (data === null) {
         // Tampilkan error jika fetch gagal
@@ -308,9 +431,108 @@ const muatPokemon = async () => {
     // Render daftar pokemon
     renderPokemonList(data, elemen.gridPokemon, handleCardClick, handleFavoritClick);
 
+    // Update tampilan pagination setelah data dimuat
+    updateTampilanPaginasi();
+
+    // Scroll ke atas setiap ganti halaman
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     // Update state
     state.sedangMemuat = false;
     elemen.inputPencarian.disabled = false; // aktifkan kembali input
+};
+
+// ========================
+// UPDATE TAMPILAN PAGINASI
+// ========================
+
+// Fungsi untuk memperbarui info halaman dan status tombol prev/next
+const updateTampilanPaginasi = () => {
+    const elemen = getElemenDOM();
+    const { halamanSekarang, totalHalaman } = state;
+
+    // Update teks info halaman
+    if (elemen.infoPaginasi) {
+        elemen.infoPaginasi.textContent = `Halaman ${halamanSekarang} dari ${totalHalaman}`;
+    }
+
+    // Nonaktifkan tombol prev jika di halaman pertama
+    if (elemen.tombolPrevPage) {
+        elemen.tombolPrevPage.disabled = halamanSekarang <= 1;
+        elemen.tombolPrevPage.setAttribute('aria-disabled', halamanSekarang <= 1);
+    }
+
+    // Nonaktifkan tombol next jika di halaman terakhir
+    if (elemen.tombolNextPage) {
+        elemen.tombolNextPage.disabled = halamanSekarang >= totalHalaman;
+        elemen.tombolNextPage.setAttribute('aria-disabled', halamanSekarang >= totalHalaman);
+    }
+
+    // Tampilkan container paginasi
+    if (elemen.containerPaginasi) {
+        elemen.containerPaginasi.classList.remove('tersembunyi');
+    }
+};
+
+// ========================
+// TAMPILKAN BLUR LOADING OVERLAY
+// ========================
+
+// Fungsi untuk mengaktifkan efek blur pada grid dan menampilkan overlay Pokéball
+// Dipanggil sebelum fetch data baru dimulai
+const tampilkanBlurLoading = () => {
+    const grid = document.getElementById('grid-pokemon');
+    const overlay = document.getElementById('loading-overlay');
+
+    if (grid) grid.classList.add('grid-sedang-blur');
+    if (overlay) {
+        overlay.classList.remove('tersembunyi');
+        // Paksa reflow agar transisi opacity berjalan
+        overlay.offsetHeight;
+        overlay.classList.add('aktif');
+    }
+};
+
+// ========================
+// SEMBUNYIKAN BLUR LOADING OVERLAY
+// ========================
+
+// Fungsi untuk menonaktifkan efek blur dan menyembunyikan overlay Pokéball
+// Dipanggil setelah data baru selesai dirender
+const sembunyikanBlurLoading = () => {
+    const grid = document.getElementById('grid-pokemon');
+    const overlay = document.getElementById('loading-overlay');
+
+    if (grid) grid.classList.remove('grid-sedang-blur');
+    if (overlay) {
+        overlay.classList.remove('aktif');
+        // Tunggu transisi opacity selesai sebelum benar-benar sembunyi
+        setTimeout(() => {
+            overlay.classList.add('tersembunyi');
+        }, 300); // 300ms sesuai durasi transisi CSS
+    }
+};
+
+// ========================
+// HANDLE NEXT PAGE
+// ========================
+
+// Fungsi untuk pindah ke halaman berikutnya
+const handleNextPage = async () => {
+    if (state.halamanSekarang >= state.totalHalaman || state.sedangMemuat) return;
+    state.halamanSekarang++;
+    await muatPokemon();
+};
+
+// ========================
+// HANDLE PREV PAGE
+// ========================
+
+// Fungsi untuk pindah ke halaman sebelumnya
+const handlePrevPage = async () => {
+    if (state.halamanSekarang <= 1 || state.sedangMemuat) return;
+    state.halamanSekarang--;
+    await muatPokemon();
 };
 
 // ========================
@@ -422,7 +644,12 @@ const setupEventListeners = () => {
         }
     });
 
+    // Event: tombol navigasi halaman
+    if (elemen.tombolNextPage) elemen.tombolNextPage.addEventListener('click', handleNextPage);
+    if (elemen.tombolPrevPage) elemen.tombolPrevPage.addEventListener('click', handlePrevPage);
+
     // Event: tutup modal & sidebar dengan tombol Escape
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             const overlay = document.getElementById('overlay-modal');
@@ -435,6 +662,59 @@ const setupEventListeners = () => {
             }
         }
     });
+};
+
+// ========================
+// HANDLE FILTER TIPE BY NAMA (HELPER UNTUK RESTORE)
+// ========================
+
+// Fungsi helper untuk fetch pokemon berdasarkan nama tipe secara langsung
+// Digunakan saat restore filter dari sessionStorage (tanpa event klik)
+const handleFilterTipeByNama = async (tipe) => {
+    const elemen = getElemenDOM();
+
+    // Jika sudah ada cache, gunakan cache
+    if (state.cacheTipe[tipe]) {
+        state.semuaPokemon = state.cacheTipe[tipe];
+        state.pokemonTampil = [...state.semuaPokemon];
+        renderUlangDaftar();
+        return;
+    }
+
+    // Belum ada cache — fetch dari API
+    state.sedangMemuat = true;
+    elemen.inputPencarian.disabled = true;
+    elemen.areaError.classList.add('tersembunyi');
+    elemen.areaKosong.classList.add('tersembunyi');
+    elemen.gridPokemon.innerHTML = '';
+
+    showLoading(elemen.areaLoading, 20);
+
+    const waktuMulai = Date.now();
+    const data = await fetchPokemonByTipe(tipe);
+
+    const waktuBerlalu = Date.now() - waktuMulai;
+    if (waktuBerlalu < 600) {
+        await new Promise((resolve) => setTimeout(resolve, 600 - waktuBerlalu));
+    }
+
+    hideLoading(elemen.areaLoading);
+
+    if (data === null) {
+        showError(elemen.areaError, `Gagal memuat Pokémon tipe ${tipe}. Periksa koneksi internet.`, () => handleFilterTipeByNama(tipe));
+        state.sedangMemuat = false;
+        elemen.inputPencarian.disabled = false;
+        return;
+    }
+
+    state.cacheTipe[tipe] = data;
+    state.semuaPokemon = data;
+    state.pokemonTampil = [...data];
+
+    renderUlangDaftar();
+
+    state.sedangMemuat = false;
+    elemen.inputPencarian.disabled = false;
 };
 
 // ========================
@@ -453,8 +733,33 @@ const initApp = async () => {
     setupEventListeners();
     initFilterScroll();
 
-    // 4. Muat data pokemon dari API
-    await muatPokemon();
+    // 4. Restore filter tipe terakhir dari sessionStorage (jika ada)
+    const filterTersimpan = getFilterTipe();
+    if (filterTersimpan !== 'semua') {
+        // Update state filter
+        state.filterTipeAktif = filterTersimpan;
+
+        // Update tampilan chip aktif sesuai filter tersimpan
+        const elemen = getElemenDOM();
+        const semuaChip = elemen.filterTipe.querySelectorAll('.chip-tipe');
+        for (const chip of semuaChip) {
+            chip.classList.remove('aktif');
+            if (chip.getAttribute('data-tipe') === filterTersimpan) {
+                chip.classList.add('aktif');
+            }
+        }
+
+        // Sembunyikan paginasi karena mode filter aktif
+        if (elemen.containerPaginasi) {
+            elemen.containerPaginasi.classList.add('tersembunyi');
+        }
+
+        // Fetch pokemon berdasarkan tipe yang tersimpan
+        await handleFilterTipeByNama(filterTersimpan);
+    } else {
+        // 4. Muat data pokemon dari API (normal)
+        await muatPokemon();
+    }
 };
 
 // ========================
